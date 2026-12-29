@@ -1,3 +1,0 @@
-spike: unowned path
-spike 2a
-spike 2b
