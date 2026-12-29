@@ -2,3 +2,4 @@ spike: unowned path
 spike 2a
 spike 2b
 spike 2c
+spike 2d
