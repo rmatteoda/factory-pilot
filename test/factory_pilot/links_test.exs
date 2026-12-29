@@ -22,6 +22,18 @@ defmodule FactoryPilot.LinksTest do
     assert %{slug: ["has already been taken"]} = errors_on(changeset)
   end
 
+  test "create_link/1 stores the url trimmed with scheme and host lowercased" do
+    assert {:ok, %Link{url: "https://example.com/Path"}} =
+             Links.create_link(%{url: " HTTPS://Example.com/Path ", slug: "normalized"})
+  end
+
+  for url <- ["ftp://example.com", "example.com", "https://", "not a url"] do
+    test "create_link/1 rejects #{inspect(url)} with an error on url" do
+      assert {:error, changeset} = Links.create_link(%{url: unquote(url), slug: "invalid"})
+      assert %{url: ["must be a valid http or https URL"]} = errors_on(changeset)
+    end
+  end
+
   test "get_link_by_slug/1 finds an existing link" do
     {:ok, link} = Links.create_link(@valid)
     assert Links.get_link_by_slug("elixir").id == link.id
