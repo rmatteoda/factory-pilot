@@ -22,6 +22,34 @@ defmodule FactoryPilot.Links.Link do
     link
     |> cast(attrs, [:url, :slug])
     |> validate_required([:url, :slug])
+    |> normalize_url()
     |> unique_constraint(:slug)
   end
+
+  defp normalize_url(changeset) do
+    case get_change(changeset, :url) do
+      nil -> changeset
+      url -> url |> String.trim() |> URI.new() |> put_normalized_url(changeset)
+    end
+  end
+
+  defp put_normalized_url({:ok, %URI{scheme: scheme, host: host} = uri}, changeset)
+       when is_binary(scheme) and is_binary(host) and host != "" do
+    scheme = String.downcase(scheme)
+
+    if scheme in ["http", "https"] do
+      put_change(
+        changeset,
+        :url,
+        URI.to_string(%{uri | scheme: scheme, host: String.downcase(host)})
+      )
+    else
+      add_url_error(changeset)
+    end
+  end
+
+  defp put_normalized_url(_result, changeset), do: add_url_error(changeset)
+
+  defp add_url_error(changeset),
+    do: add_error(changeset, :url, "must be a valid http or https URL")
 end
