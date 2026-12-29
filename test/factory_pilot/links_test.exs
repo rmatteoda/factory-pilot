@@ -1,0 +1,33 @@
+defmodule FactoryPilot.LinksTest do
+  use FactoryPilot.DataCase, async: true
+
+  alias FactoryPilot.Links
+  alias FactoryPilot.Links.Link
+
+  @valid %{url: "https://elixir-lang.org", slug: "elixir"}
+
+  test "create_link/1 with valid attrs creates a link" do
+    assert {:ok, %Link{url: "https://elixir-lang.org", slug: "elixir"}} =
+             Links.create_link(@valid)
+  end
+
+  test "create_link/1 without url returns an error on url" do
+    assert {:error, changeset} = Links.create_link(%{slug: "nourl"})
+    assert %{url: ["can't be blank"]} = errors_on(changeset)
+  end
+
+  test "create_link/1 with a duplicate slug returns an error on slug" do
+    assert {:ok, _} = Links.create_link(@valid)
+    assert {:error, changeset} = Links.create_link(%{@valid | url: "https://hex.pm"})
+    assert %{slug: ["has already been taken"]} = errors_on(changeset)
+  end
+
+  test "get_link_by_slug/1 finds an existing link" do
+    {:ok, link} = Links.create_link(@valid)
+    assert Links.get_link_by_slug("elixir").id == link.id
+  end
+
+  test "get_link_by_slug/1 returns nil for an unknown slug" do
+    assert Links.get_link_by_slug("missing") == nil
+  end
+end

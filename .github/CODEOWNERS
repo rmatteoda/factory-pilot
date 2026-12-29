@@ -1,0 +1,13 @@
+# .github/CODEOWNERS: only sensitive paths are owned.
+# Everything else merges on the factory's review, tests and CI.
+/.github/               @rmatteoda
+/priv/repo/migrations/  @rmatteoda
+/mix.exs                @rmatteoda
+/mix.lock               @rmatteoda
+/config/runtime.exs     @rmatteoda
+/config/prod.exs        @rmatteoda
+# Agent instructions: a PR must not change what its own reviewer reads
+AGENTS.md               @rmatteoda
+CLAUDE.md               @rmatteoda
+.claude/                @rmatteoda
+.codex/                 @rmatteoda
