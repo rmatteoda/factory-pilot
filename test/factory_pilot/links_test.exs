@@ -34,6 +34,33 @@ defmodule FactoryPilot.LinksTest do
     end
   end
 
+  for slug <- ["abc", String.duplicate("a", 50), "my-link-2"] do
+    test "create_link/1 accepts #{inspect(slug)} as slug" do
+      slug = unquote(slug)
+      assert {:ok, %Link{slug: ^slug}} = Links.create_link(%{@valid | slug: slug})
+    end
+  end
+
+  for slug <- [
+        "ab",
+        String.duplicate("a", 51),
+        "Elixir",
+        "my_link",
+        "my link",
+        "ñandu",
+        "elixir\n"
+      ] do
+    test "create_link/1 rejects #{inspect(slug)} with an error on slug" do
+      slug = unquote(slug)
+      assert {:error, changeset} = Links.create_link(%{@valid | slug: slug})
+
+      assert %{slug: ["must be 3 to 50 lowercase letters, numbers or hyphens"]} =
+               errors_on(changeset)
+
+      assert Links.get_link_by_slug(slug) == nil
+    end
+  end
+
   test "get_link_by_slug/1 finds an existing link" do
     {:ok, link} = Links.create_link(@valid)
     assert Links.get_link_by_slug("elixir").id == link.id

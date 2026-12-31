@@ -22,6 +22,9 @@ defmodule FactoryPilot.Links.Link do
     link
     |> cast(attrs, [:url, :slug])
     |> validate_required([:url, :slug])
+    |> validate_format(:slug, ~r/\A[a-z0-9-]{3,50}\z/,
+      message: "must be 3 to 50 lowercase letters, numbers or hyphens"
+    )
     |> normalize_url()
     |> unique_constraint(:slug)
   end
