@@ -69,4 +69,25 @@ defmodule FactoryPilot.LinksTest do
   test "get_link_by_slug/1 returns nil for an unknown slug" do
     assert Links.get_link_by_slug("missing") == nil
   end
+
+  test "create_link/1 starts the link with zero visits" do
+    assert {:ok, %Link{visits: 0}} = Links.create_link(@valid)
+    assert Links.get_link_by_slug("elixir").visits == 0
+  end
+
+  test "create_link/1 ignores visits in attrs" do
+    assert {:ok, %Link{visits: 0}} = Links.create_link(Map.put(@valid, :visits, 10))
+    assert Links.get_link_by_slug("elixir").visits == 0
+  end
+
+  test "record_visit/1 adds one visit per call to that link only" do
+    {:ok, link} = Links.create_link(@valid)
+    {:ok, _other} = Links.create_link(%{url: "https://hex.pm", slug: "hex"})
+
+    assert Links.record_visit(link) == :ok
+    assert Links.record_visit(link) == :ok
+
+    assert Links.get_link_by_slug("elixir").visits == 2
+    assert Links.get_link_by_slug("hex").visits == 0
+  end
 end
