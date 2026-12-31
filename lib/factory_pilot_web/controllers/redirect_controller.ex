@@ -5,8 +5,12 @@ defmodule FactoryPilotWeb.RedirectController do
 
   def show(conn, %{"slug" => slug}) do
     case Links.get_link_by_slug(slug) do
-      nil -> send_resp(conn, :not_found, "Not found")
-      link -> redirect(conn, external: link.url)
+      nil ->
+        send_resp(conn, :not_found, "Not found")
+
+      link ->
+        Links.record_visit(link)
+        redirect(conn, external: link.url)
     end
   end
 end

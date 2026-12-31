@@ -10,6 +10,7 @@ defmodule FactoryPilot.Links.Link do
   schema "links" do
     field :url, :string
     field :slug, :string
+    field :visits, :integer, default: 0
 
     timestamps(type: :utc_datetime, updated_at: false)
   end
